@@ -15,10 +15,15 @@ import json
 
 app = FastAPI(title="Student Grade Prediction API")
 
-# CORS middleware
+# CORS middleware - Allow both local and production origins
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[
+        "http://localhost:3000",
+        "https://*.vercel.app",  # Your Vercel deployment
+        "https://vercel.app",
+    ],
+    allow_origin_regex=r"https://.*\.vercel\.app",  # Allow all Vercel preview deployments
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -122,7 +127,7 @@ async def train_model():
     
     try:
         # Load data
-        data_path = os.path.join(os.path.dirname(__file__), '..', 'student-por.csv')
+        data_path = os.path.join(os.path.dirname(__file__), 'student-por.csv')
         df = load_and_preprocess_data(data_path)
         
         # Encode categorical features
@@ -295,7 +300,7 @@ async def model_status():
 async def dataset_info():
     """Get information about the dataset"""
     try:
-        data_path = os.path.join(os.path.dirname(__file__), '..', 'student-por.csv')
+        data_path = os.path.join(os.path.dirname(__file__), 'student-por.csv')
         df = pd.read_csv(data_path)
         
         return {
@@ -315,7 +320,7 @@ async def dataset_info():
 async def get_demographics():
     """Get demographic statistics from the dataset"""
     try:
-        data_path = os.path.join(os.path.dirname(__file__), '..', 'student-por.csv')
+        data_path = os.path.join(os.path.dirname(__file__), 'student-por.csv')
         df = load_and_preprocess_data(data_path)
         
         # Gender distribution
